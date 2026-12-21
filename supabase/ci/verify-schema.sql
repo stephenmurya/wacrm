@@ -247,6 +247,23 @@ BEGIN
     RAISE EXCEPTION 'normalize_storage_media_urls triggers are missing — migration 069 did not apply';
   END IF;
 
+  -- Account suspension (071) works by redefining is_account_member;
+  -- the column alone would be a suspension that locks nobody out.
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'accounts' AND column_name = 'suspended_at'
+  ) THEN
+    RAISE EXCEPTION 'accounts.suspended_at is missing — migration 071 did not apply';
+  END IF;
+  IF position('suspended_at' IN pg_get_functiondef(
+       'public.is_account_member(uuid, account_role_enum)'::regprocedure)) = 0 THEN
+    RAISE EXCEPTION 'is_account_member ignores suspension — migration 071 did not apply';
+  END IF;
+  IF to_regclass('public.murya_admin_nonces') IS NULL
+     OR to_regclass('public.murya_admin_audit') IS NULL THEN
+    RAISE EXCEPTION 'Murya admin tables are missing — migration 071 did not apply';
+  END IF;
+
   RAISE NOTICE 'schema verification passed';
 END
 $$;
