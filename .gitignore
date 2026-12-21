@@ -48,3 +48,7 @@ supabase/.temp/
 # Supabase CLI local state
 supabase/.branches/
 supabase/.temp/
+
+# Private business notes: keep out of git until the repo is private
+# (see project_meta/README.md). Remove these lines once it is.
+project_meta/business/
