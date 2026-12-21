@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import { PricingPlans } from "@/components/landing/pricing-plans";
+import { MESSAGES, whatsAppLink } from "@/lib/landing/contact";
 import { SETUP_OPTIONS, formatNaira } from "@/lib/landing/pricing";
 
 // The landing page is the one public page that should be found on
@@ -24,18 +25,10 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-/**
- * Where "Talk to us" buttons go. Set NEXT_PUBLIC_SALES_WHATSAPP to your
- * WhatsApp number in international format, digits only (e.g.
- * 2348012345678); until then the buttons fall back to the sign-up page.
- */
-function contactHref(message: string): string {
-  const number = process.env.NEXT_PUBLIC_SALES_WHATSAPP?.replace(/\D/g, "");
-  if (!number) return "/signup";
-  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
-}
+const TALK_TO_US = whatsAppLink(MESSAGES.general);
 
-const TALK_TO_US = contactHref("Hi Tethr, I'd like to get my business set up.");
+// WhatsApp links open in a new tab so the page stays where it was.
+const EXTERNAL = { target: "_blank", rel: "noopener noreferrer" } as const;
 
 const PROBLEMS = [
   "One phone gets passed around the office, and nobody knows who replied to whom.",
@@ -79,7 +72,7 @@ const FEATURES = [
 const STEPS = [
   {
     title: "Talk to us",
-    body: "Tell us about your business and pick a plan. We'll tell you exactly what you need.",
+    body: "Tell us about your business on WhatsApp. We'll tell you exactly what you need.",
   },
   {
     title: "We set you up",
@@ -106,7 +99,7 @@ const FAQS = [
   },
   {
     q: "How many staff can use it?",
-    a: "Starter includes 3 team members, Growth includes 10, and Business has no limit. Each person gets their own login, so you can see who said what.",
+    a: "Your whole team. Each person gets their own login, so you can see who replied to which customer.",
   },
   {
     q: "What if I don't know how to set up a Facebook business account?",
@@ -114,7 +107,7 @@ const FAQS = [
   },
   {
     q: "Can I cancel?",
-    a: "Yes. Monthly plans can be cancelled before your next month starts. Your WhatsApp number and business account stay yours.",
+    a: "Yes. The monthly plan can be cancelled before your next month starts. Your WhatsApp number and business account stay yours.",
   },
 ];
 
@@ -146,6 +139,7 @@ export default function LandingPage() {
             </Link>
             <a
               href={TALK_TO_US}
+              {...EXTERNAL}
               className="rounded-lg bg-[#352FFF] px-4 py-2 text-sm font-semibold text-white hover:bg-[#2a25d6]"
             >
               Get started
@@ -177,6 +171,7 @@ export default function LandingPage() {
               <div className="mt-9 flex flex-col gap-3 sm:flex-row">
                 <a
                   href={TALK_TO_US}
+                  {...EXTERNAL}
                   className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#352FFF] px-6 py-3.5 text-base font-semibold text-white shadow-[0_8px_24px_-8px_rgba(53,47,255,0.6)] hover:bg-[#2a25d6]"
                 >
                   Talk to us on WhatsApp
@@ -273,14 +268,14 @@ export default function LandingPage() {
           <div className="mx-auto max-w-6xl px-5 py-24">
             <div className="mx-auto max-w-2xl text-center">
               <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
-                Simple pricing, in naira
+                One simple price, in naira
               </h2>
               <p className="mt-4 text-lg text-slate-600">
-                Pay monthly, or pay for the year and get 2 months free.
+                Everything included. Pay monthly, or pay for the year and get 2 months free.
               </p>
             </div>
             <div className="mt-12">
-              <PricingPlans ctaHref={TALK_TO_US} />
+              <PricingPlans />
             </div>
             <p className="mt-6 text-center text-sm text-slate-500">
               Prices are per business. WhatsApp&apos;s own message fees are billed
@@ -338,7 +333,8 @@ export default function LandingPage() {
                       ))}
                     </ul>
                     <a
-                      href={contactHref(`Hi Tethr, I'm interested in the ${option.name} package.`)}
+                      href={whatsAppLink(MESSAGES.setup(option.name, formatNaira(option.price)))}
+                      {...EXTERNAL}
                       className={
                         option.highlighted
                           ? "mt-8 rounded-lg bg-white px-4 py-3 text-center text-sm font-semibold text-slate-900 hover:bg-slate-100"
@@ -388,6 +384,7 @@ export default function LandingPage() {
             </p>
             <a
               href={TALK_TO_US}
+              {...EXTERNAL}
               className="mt-9 inline-flex items-center gap-2 rounded-lg bg-[#352FFF] px-6 py-3.5 text-base font-semibold text-white hover:bg-[#4640ff]"
             >
               Talk to us on WhatsApp
